@@ -1,4 +1,4 @@
-"""Модель памяти УВМ, декодер инструкций и базовый цикл (Этап 3)."""
+"""Модель памяти УВМ, декодер инструкций, АЛУ и цикл интерпретации."""
 
 from typing import Dict, List, Tuple
 from src.spec import (
@@ -8,6 +8,7 @@ from src.spec import (
     MASK_7_BIT,
     MASK_13_BIT,
     MASK_18_BIT,
+    NEG_VAL,
     OP_LOAD_CONST,
     OP_LOAD_MEM,
     OP_SGN,
@@ -26,6 +27,15 @@ from src.spec import (
 
 REG_COUNT = 8
 MEM_SIZE = 2048
+
+
+def calc_sgn(value: int) -> int:
+    """Вычисляет математическую функцию знака sgn(x)."""
+    if value > ZERO_VAL:
+        return POS_VAL
+    if value < ZERO_VAL:
+        return NEG_VAL
+    return ZERO_VAL
 
 
 def _decode_fixed(code: bytes, pc: int, size: int) -> int:
@@ -93,7 +103,7 @@ class UvmMachine:
         self.pc = ZERO_VAL
 
     def execute_one(self, instr: Dict[str, int]) -> None:
-        """Исполняет одну декодированную базовую инструкцию."""
+        """Исполняет одну декодированную инструкцию."""
         opcode = instr["A"]
         if opcode == OP_LOAD_CONST:
             self.registers[instr["B"]] = instr["C"]
@@ -103,6 +113,10 @@ class UvmMachine:
             self.registers[instr["B"]] = self.data_memory[addr]
         elif opcode == OP_STORE_MEM:
             self.data_memory[instr["B"]] = self.registers[instr["C"]]
+        elif opcode == OP_SGN:
+            dest_addr = self.registers[instr["B"]]
+            operand = self.registers[instr["C"]]
+            self.data_memory[dest_addr] = calc_sgn(operand)
         else:
             raise ValueError(f"Неизвестная операция: {opcode}")
 
