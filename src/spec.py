@@ -1,0 +1,28 @@
+"""Константы спецификации команд и битовых масок для Варианта № 7."""
+
+OP_LOAD_CONST = 12
+OP_LOAD_MEM = 15
+OP_STORE_MEM = 24
+OP_SGN = 3
+
+SIZE_LOAD_CONST = 3
+SIZE_LOAD_MEM = 3
+SIZE_STORE_MEM = 4
+SIZE_SGN = 2
+
+MASK_3_BIT = 0x07
+MASK_5_BIT = 0x1F
+MASK_7_BIT = 0x7F
+MASK_13_BIT = 0x1FFF
+MASK_18_BIT = 0x3FFFF
+
+SHIFT_B_5 = 5
+SHIFT_C_8 = 8
+SHIFT_D_11 = 11
+SHIFT_C_23 = 23
+
+BYTE_WIDTH_HEX = 2
+BYTE_ORDER = "little"
+ZERO_VAL = 0
+POS_VAL = 1
+NEG_VAL = -1

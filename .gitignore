@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+build/
+*.bin
+*.json
+.vscode/
+.idea/
+*.zip
+*.tar
+*.tar.gz
+*.exe
+*.dll
+*.so
