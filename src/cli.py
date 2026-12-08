@@ -1,9 +1,9 @@
-"""CLI-утилита ассемблера для Варианта № 7 (Этап 1)."""
+"""CLI-утилита ассемблера для Варианта № 7 (Этап 2)."""
 
 import argparse
 import sys
 from pathlib import Path
-from src.assembler import parse_program
+from src.assembler import assemble_source, format_hex_bytes
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -14,19 +14,24 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--test",
         action="store_true",
-        help="Режим тестирования: вывод промежуточного представления",
+        help="Режим тестирования: вывод байтового формата",
     )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Запускает разбор программы в промежуточное представление."""
+    """Запускает ассемблер и сохраняет двоичный файл."""
     args = build_parser().parse_args(argv)
     source = Path(args.input_path).read_text(encoding="utf-8")
-    ir_list = parse_program(source)
+    ir_list, binary = assemble_source(source)
+
+    out_file = Path(args.output_path)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_bytes(binary)
+
+    print(f"Ассемблировано команд: {len(ir_list)}")
     if args.test:
-        for item in ir_list:
-            print(item)
+        print(format_hex_bytes(binary))
     return 0
 
 
