@@ -1,9 +1,19 @@
-"""Тесты Этапов 1-4: спецификация, копирование и команда sgn()."""
+"""Полный набор тестов (Этапы 1-5) для УВМ Варианта № 7."""
 
 from pathlib import Path
 from src.assembler import assemble_source, format_hex_bytes
 from src.dump import save_json_dump
 from src.vm import UvmMachine
+
+
+def _build_vector10_program(base_addr: int, length: int) -> str:
+    """Генерирует программу поэлементного sgn() для вектора."""
+    lines = [f"r6 = {base_addr}"]
+    for idx in range(length):
+        lines.append(f"r1 = mem[r6 + {idx}]")
+        lines.append(f"r0 = {base_addr + idx}")
+        lines.append("mem[r0] = sgn(r1)")
+    return "\n".join(lines) + "\n"
 
 
 def test_spec_fields_and_bytes() -> None:
@@ -30,43 +40,38 @@ def test_spec_fields_and_bytes() -> None:
     assert format_hex_bytes(binary) == expected
 
 
-def test_copy_array_and_dump(tmp_path: Path) -> None:
-    """Проверяет копирование массива с адреса 100 на адрес 200."""
-    source = (
-        "r6 = 100\n"
-        "r1 = mem[r6 + 0]\n"
-        "mem[200] = r1\n"
-        "r1 = mem[r6 + 1]\n"
-        "mem[201] = r1\n"
-    )
-    _, binary = assemble_source(source)
+def test_vector10_sgn_in_place(tmp_path: Path) -> None:
+    """Тестовая задача Этапа 5: sgn() над вектором длины 10."""
+    base_addr = 100
+    sample = [-15, 0, 42, -1, 99, 0, 7, -8, 12, 0]
+    program = _build_vector10_program(base_addr, len(sample))
+    _, binary = assemble_source(program)
+
     machine = UvmMachine()
-    machine.data_memory[100] = 11
-    machine.data_memory[101] = 22
+    for idx, val in enumerate(sample):
+        machine.data_memory[base_addr + idx] = val
     machine.run(binary)
 
-    assert machine.data_memory[200:202] == [11, 22]
-    dump_path = tmp_path / "copy_dump.json"
-    save_json_dump(machine.read_dump(200, 201), str(dump_path))
+    expected = [-1, 0, 1, -1, 1, 0, 1, -1, 1, 0]
+    assert machine.data_memory[base_addr : base_addr + len(sample)] == expected
+
+    dump_path = tmp_path / "vector10_dump.json"
+    save_json_dump(machine.read_dump(100, 109), str(dump_path))
     assert dump_path.exists()
 
 
-def test_sgn_alu_operation() -> None:
-    """Проверяет вычисление sgn() для положительного, нуля и отрицательного."""
-    source = (
-        "r1 = 25\n"
-        "r0 = 300\n"
-        "mem[r0] = sgn(r1)\n"
-        "r1 = 0\n"
-        "r0 = 301\n"
-        "mem[r0] = sgn(r1)\n"
-        "r6 = 50\n"
-        "r1 = mem[r6 + 0]\n"
-        "r0 = 302\n"
-        "mem[r0] = sgn(r1)\n"
-    )
-    _, binary = assemble_source(source)
-    machine = UvmMachine()
-    machine.data_memory[50] = -17
-    machine.run(binary)
-    assert machine.data_memory[300:303] == [1, 0, -1]
+def test_three_additional_examples() -> None:
+    """Проверяет три примера вычислений над различными наборами данных."""
+    datasets = [
+        ([5, 10, 15], [1, 1, 1]),
+        ([0, 0, 0], [0, 0, 0]),
+        ([-4, 0, 9], [-1, 0, 1]),
+    ]
+    for values, expected in datasets:
+        program = _build_vector10_program(400, len(values))
+        _, binary = assemble_source(program)
+        machine = UvmMachine()
+        for idx, val in enumerate(values):
+            machine.data_memory[400 + idx] = val
+        machine.run(binary)
+        assert machine.data_memory[400 : 400 + len(values)] == expected
